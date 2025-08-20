@@ -1,0 +1,4 @@
+#!/bin/bash
+
+echo "Updating Tokyo Night theme..."
+git -C ~/.config/omarchy/themes/tokyo-night pull 2>/dev/null || echo "Tokyo Night theme is not a git repository or cannot be updated."

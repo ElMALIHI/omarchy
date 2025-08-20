@@ -1,0 +1,53 @@
+#!/bin/bash
+
+# omarchy-theme-set: Set Tokyo Night theme (only theme available)
+# Usage: omarchy-theme-set <theme-name> (only accepts "tokyo-night" or variations)
+
+if [[ -z "$1" && "$1" != "CNCLD" ]]; then
+  echo "Usage: omarchy-theme-set <theme-name>" >&2
+  echo "Only Tokyo Night theme is available" >&2
+  exit 1
+fi
+
+THEMES_DIR="$HOME/.config/omarchy/themes/"
+CURRENT_THEME_DIR="$HOME/.config/omarchy/current/theme"
+
+THEME_NAME="tokyo-night"
+THEME_PATH="$THEMES_DIR/$THEME_NAME"
+
+# Only Tokyo Night theme is available
+if [[ "$1" != "tokyo-night" && "$1" != "tokyo" && "$1" != "night" ]]; then
+  echo "Only Tokyo Night theme is available. Setting Tokyo Night theme." >&2
+fi
+
+# Update theme symlinks
+ln -nsf "$THEME_PATH" "$CURRENT_THEME_DIR"
+
+# Change gnome modes
+if [[ -f ~/.config/omarchy/current/theme/light.mode ]]; then
+  gsettings set org.gnome.desktop.interface color-scheme "prefer-light"
+  gsettings set org.gnome.desktop.interface gtk-theme "Adwaita"
+else
+  gsettings set org.gnome.desktop.interface color-scheme "prefer-dark"
+  gsettings set org.gnome.desktop.interface gtk-theme "Adwaita-dark"
+fi
+
+# Change gnome icon theme color
+if [[ -f ~/.config/omarchy/current/theme/icons.theme ]]; then
+  gsettings set org.gnome.desktop.interface icon-theme "$(<~/.config/omarchy/current/theme/icons.theme)"
+else
+  gsettings set org.gnome.desktop.interface icon-theme "Yaru-blue"
+fi
+
+# Trigger alacritty config reload
+touch "$HOME/.config/alacritty/alacritty.toml"
+
+# Restart components to apply new theme
+pkill -SIGUSR2 btop
+omarchy-restart-waybar
+omarchy-restart-swayosd
+makoctl reload
+hyprctl reload
+
+# Set new background
+omarchy-theme-bg-next

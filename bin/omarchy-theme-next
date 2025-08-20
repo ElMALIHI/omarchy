@@ -1,0 +1,4 @@
+#!/bin/bash
+
+# Only Tokyo Night theme available
+notify-send "Only Tokyo Night theme is available" -t 2000
